@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polis — Location Registry Infrastructure</title>
+    <meta
+      name="description"
+      content="Location registry infrastructure for state and local government. Every address gets a permanent identity. Every change is tracked. Every version is verifiable."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #09090b;
+        --bg-alt: #0f0f12;
+        --surface: #131316;
+        --surface-raised: #1a1a1f;
+        --border: #1e1e24;
+        --border-accent: rgba(200, 120, 0, 0.2);
+        --text: #e4e4e7;
+        --text-sec: #a1a1aa;
+        --text-dim: #52525b;
+        --amber: #e8960c;
+        --amber-glow: rgba(232, 150, 12, 0.08);
+        --amber-border: rgba(232, 150, 12, 0.2);
+        --green: #22c55e;
+        --green-soft: rgba(34, 197, 94, 0.08);
+        --blue: #3b82f6;
+        --blue-soft: rgba(59, 130, 246, 0.08);
+        --purple: #a78bfa;
+        --hero-gradient: radial-gradient(
+          ellipse 80% 60% at 50% 0%,
+          rgba(232, 150, 12, 0.06) 0%,
+          transparent 70%
+        );
+        --card-glow: 0 0 40px rgba(232, 150, 12, 0.03);
+        --toggle-bg: rgba(255, 255, 255, 0.05);
+        --toggle-border: rgba(255, 255, 255, 0.1);
+        --code-bg: #0c0c0e;
+        --code-text: #22c55e;
+      }
+      [data-theme="light"] {
+        --bg: #faf9f7;
+        --bg-alt: #f3f2ee;
+        --surface: #ffffff;
+        --surface-raised: #ffffff;
+        --border: #e5e2dc;
+        --border-accent: rgba(160, 80, 0, 0.15);
+        --text: #1a1a1a;
+        --text-sec: #555550;
+        --text-dim: #9a9590;
+        --amber: #b35c00;
+        --amber-glow: rgba(179, 92, 0, 0.04);
+        --amber-border: rgba(179, 92, 0, 0.15);
+        --green: #0a8a46;
+        --green-soft: rgba(10, 138, 70, 0.06);
+        --blue: #2563b0;
+        --blue-soft: rgba(37, 99, 176, 0.06);
+        --purple: #7c3aed;
+        --hero-gradient: radial-gradient(
+          ellipse 80% 60% at 50% 0%,
+          rgba(179, 92, 0, 0.04) 0%,
+          transparent 70%
+        );
+        --card-glow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        --toggle-bg: rgba(0, 0, 0, 0.04);
+        --toggle-border: rgba(0, 0, 0, 0.08);
+        --code-bg: #f0eeea;
+        --code-text: #0a8a46;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Sans", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition:
+          background 0.4s,
+          color 0.4s;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono {
+        font-family: "JetBrains Mono", "SF Mono", monospace;
+      }
+      .serif {
+        font-family: "Instrument Serif", Georgia, serif;
+      }
+
+      /* Reveal animation */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-left {
+        opacity: 0;
+        transform: translateX(-20px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .reveal-left.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* Nav */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition:
+          background 0.4s,
+          border-color 0.4s;
+      }
+      .nav-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24;
+      }
+      .nav-links a {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--text-dim);
+        text-decoration: none;
+        letter-spacing: 0.04em;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover {
+        color: var(--amber);
+      }
+      .theme-toggle {
+        background: var(--toggle-bg);
+        border: 1px solid var(--toggle-border);
+        border-radius: 3px;
+        padding: 3px 8px;
+        cursor: pointer;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--amber);
+        display: flex;
+        align-items: center;
+        gap: 4;
+        transition:
+          background 0.3s,
+          border-color 0.3s;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 100px 32px 80px;
+        background: var(--hero-gradient);
+        text-align: center;
+      }
+      .hero-inner {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .hero h1 {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 50px;
+        font-weight: 400;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.8s ease 0.2s forwards;
+      }
+      .hero h1 span {
+        color: var(--amber);
+      }
+      .hero p {
+        font-size: 17px;
+        color: var(--text-sec);
+        line-height: 1.7;
+        max-width: 560px;
+        margin: 0 auto 36px;
+        opacity: 0;
+        animation: fadeUp 0.8s ease 0.4s forwards;
+      }
+      .hero-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        opacity: 0;
+        animation: fadeUp 0.8s ease 0.6s forwards;
+      }
+      .btn-primary,
+      .btn-secondary {
+        padding: 12px 28px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-primary {
+        background: var(--amber);
+        color: #000;
+        border: none;
+      }
+      .btn-secondary {
+        background: transparent;
+        color: var(--text-sec);
+        border: 1px solid var(--border);
+      }
+      .btn-primary:hover,
+      .btn-secondary:hover {
+        opacity: 0.8;
+      }
+
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Sections */
+      section {
+        transition: background 0.4s;
+      }
+      .section-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .section-narrow {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .section-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--amber);
+        letter-spacing: 0.15em;
+        margin-bottom: 12px;
+      }
+      .section-title {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 32px;
+        color: var(--text);
+        line-height: 1.3;
+        margin-bottom: 12px;
+      }
+      .section-desc {
+        font-size: 15px;
+        color: var(--text-dim);
+        line-height: 1.7;
+        margin-bottom: 40px;
+      }
+
+      /* Problem blocks */
+      .problem-block {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .problem-num {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--amber);
+        border: 1px solid var(--amber-border);
+        background: var(--amber-glow);
+      }
+      .problem-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .problem-desc {
+        font-size: 14px;
+        color: var(--text-sec);
+        line-height: 1.7;
+      }
+
+      /* Mini dashboard */
+      .dashboard {
+        background: var(--code-bg, var(--bg));
+        border: 1px solid var(--border);
+        overflow: hidden;
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.15),
+          var(--card-glow);
+        transition:
+          background 0.4s,
+          border-color 0.4s;
+        max-width: 680px;
+        margin: 0 auto 48px;
+      }
+      .dash-header {
+        padding: 8px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--amber-border);
+        background: var(--bg-alt);
+        transition: background 0.4s;
+      }
+      .dash-stats {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+      }
+      .dash-stat {
+        flex: 1;
+        padding: 12px 16px;
+        border-right: 1px solid var(--border);
+      }
+      .dash-stat:last-child {
+        border-right: none;
+      }
+      .dash-stat-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        font-weight: 700;
+        color: var(--amber);
+        letter-spacing: 0.1em;
+        margin-bottom: 4px;
+      }
+      .dash-stat-value {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 300;
+      }
+      .dash-bar-section {
+        padding: 12px 16px;
+      }
+      .dash-bar-track {
+        display: flex;
+        height: 6px;
+        overflow: hidden;
+        background: var(--border);
+        margin-bottom: 8px;
+      }
+      .dash-bar-segment {
+        height: 100%;
+        transition: width 1.2s ease;
+      }
+      .dash-bar-legend {
+        display: flex;
+        gap: 16px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        color: var(--text-dim);
+      }
+      .legend-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 5px;
+      }
+
+      /* Tier cards */
+      .tiers-grid {
+        display: flex;
+        gap: 14px;
+      }
+      .tier-card {
+        flex: 1;
+        padding: 28px 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        transition: all 0.4s;
+      }
+      .tier-card.locked {
+        background: var(--bg);
+        opacity: 0.45;
+      }
+      .tier-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .tier-num {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .tier-name {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--amber);
+        letter-spacing: 0.08em;
+      }
+      .tier-input {
+        font-size: 13px;
+        color: var(--text-dim);
+        line-height: 1.6;
+        margin-bottom: 12px;
+      }
+      .tier-input strong {
+        color: var(--text-sec);
+        font-weight: 600;
+      }
+      .tier-output {
+        font-size: 13px;
+        color: var(--text);
+        line-height: 1.7;
+      }
+      .tier-card.locked .tier-name,
+      .tier-card.locked .tier-output {
+        color: var(--text-dim);
+      }
+
+      /* Principle cards */
+      .principles-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .principle-card {
+        padding: 24px 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--card-glow);
+        transition:
+          background 0.4s,
+          border-color 0.4s;
+      }
+      .principle-icon {
+        font-size: 22px;
+        margin-bottom: 10px;
+        color: var(--text-dim);
+      }
+      .principle-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--amber);
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+      }
+      .principle-desc {
+        font-size: 13.5px;
+        color: var(--text-sec);
+        line-height: 1.7;
+      }
+
+      /* Who it's for */
+      .audience-item {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .audience-item:last-child {
+        border-bottom: none;
+      }
+      .audience-role {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--amber);
+        margin-bottom: 6px;
+        letter-spacing: 0.04em;
+      }
+      .audience-desc {
+        font-size: 14.5px;
+        color: var(--text-sec);
+        line-height: 1.7;
+      }
+
+      /* CTA */
+      .cta-box {
+        padding: 20px 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        text-align: left;
+        transition:
+          background 0.4s,
+          border-color 0.4s;
+      }
+      .cta-step {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13.5px;
+        color: var(--text-sec);
+        line-height: 1.5;
+      }
+      .cta-step-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--amber);
+        font-weight: 700;
+        flex-shrink: 0;
+        width: 18px;
+      }
+
+      /* Footer */
+      footer {
+        padding: 24px 32px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .footer-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .footer-logo {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--amber);
+        letter-spacing: 0.15em;
+      }
+      .footer-tagline {
+        font-size: 12px;
+        color: var(--text-dim);
+      }
+      .footer-right {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--text-dim);
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 34px;
+        }
+        .section-title {
+          font-size: 26px;
+        }
+        .tiers-grid,
+        .principles-grid {
+          grid-template-columns: 1fr;
+          flex-direction: column;
+        }
+        .nav-links a {
+          display: none;
+        }
+        .dash-stats {
+          flex-wrap: wrap;
+        }
+        .dash-stat {
+          flex: 1 1 50%;
+        }
+        footer {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav>
+      <div class="nav-inner">
+        <span
+          class="mono"
+          style="
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--amber);
+            letter-spacing: 0.2em;
+          "
+          >POLIS</span
+        >
+        <div class="nav-links">
+          <a href="#problem">Problem</a>
+          <a href="#approach">Approach</a>
+          <a href="#tiers">Tiers</a>
+          <a href="#architecture">Architecture</a>
+          <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+            ☀
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>
+          Location registry infrastructure<br /><span
+            >for government that works</span
+          >
+        </h1>
+        <p>
+          Every address gets a permanent identity. Every change is tracked.
+          Every version is verifiable. Every difference is computable in
+          milliseconds.
+        </p>
+        <div class="hero-buttons">
+          <a href="#contact" class="btn-primary">RUN YOUR DATA</a>
+          <a href="#problem" class="btn-secondary">READ MORE</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section
+      id="problem"
+      style="padding: 80px 32px; border-top: 1px solid var(--border)"
+    >
+      <div class="section-narrow">
+        <div class="reveal">
+          <div class="section-label">THE PROBLEM</div>
+          <div class="section-title">
+            Address data is everywhere.<br />An authoritative source of truth is
+            nowhere.
+          </div>
+          <div class="section-desc">
+            A typical county maintains 6 to 10 copies of the same address data
+            across different systems, each drifting independently. The
+            consequences are expensive and familiar.
+          </div>
+        </div>
+
+        <div class="problem-block reveal-left" style="transition-delay: 0s">
+          <div class="problem-num">01</div>
+          <div>
+            <div class="problem-title">
+              Duplicated everywhere, authoritative nowhere
+            </div>
+            <div class="problem-desc">
+              CAD, permitting, tax roll, utility billing, elections — each
+              maintains its own copy with its own schema, its own update
+              schedule, and its own version of the truth. When they diverge,
+              nobody knows which one is right.
+            </div>
+          </div>
+        </div>
+        <div class="problem-block reveal-left" style="transition-delay: 0.1s">
+          <div class="problem-num">02</div>
+          <div>
+            <div class="problem-title">No provenance, no audit trail</div>
+            <div class="problem-desc">
+              When a discrepancy surfaces, the GIS analyst becomes a detective.
+              Which source created this record? When did it change? Why does it
+              differ from what the assessor has? There's no chain of evidence.
+              Investigation takes days.
+            </div>
+          </div>
+        </div>
+        <div class="problem-block reveal-left" style="transition-delay: 0.2s">
+          <div class="problem-num">03</div>
+          <div>
+            <div class="problem-title">
+              Full exports every night, regardless of what changed
+            </div>
+            <div class="problem-desc">
+              Fifty addresses changed out of 400,000. The nightly ETL moves the
+              entire file anyway — hundreds of megabytes, every night, with no
+              way for consumers to know what actually changed.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPROACH -->
+    <section
+      id="approach"
+      style="
+        padding: 80px 32px;
+        background: var(--bg-alt);
+        border-top: 1px solid var(--border);
+      "
+    >
+      <div class="section-inner">
+        <div class="reveal" style="text-align: center; margin-bottom: 48px">
+          <div class="section-label">THE APPROACH</div>
+          <div class="section-title">Version control for location data</div>
+          <div
+            style="
+              font-size: 15px;
+              color: var(--text-dim);
+              line-height: 1.7;
+              max-width: 600px;
+              margin: 0 auto;
+            "
+          >
+            Polis applies proven patterns from software infrastructure — content
+            addressing, Merkle trees, immutable snapshots — to spatial data. The
+            result is a registry where every location has a permanent identity,
+            every change is tracked, and any two versions can be compared
+            instantly.
+          </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard reveal">
+          <div class="dash-header">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span
+                class="mono"
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--amber);
+                  letter-spacing: 0.18em;
+                "
+                >POLIS</span
+              >
+              <span style="color: var(--text-dim); font-size: 11px">│</span>
+              <span
+                class="mono"
+                style="font-size: 11px; font-weight: 600; color: var(--text)"
+                >JEFFERSON COUNTY, AL</span
+              >
+            </div>
+            <span
+              class="mono"
+              style="
+                font-size: 8px;
+                font-weight: 700;
+                color: var(--green);
+                padding: 2px 6px;
+                background: var(--green-soft);
+                border: 1px solid rgba(34, 197, 94, 0.2);
+              "
+              >ACTIVE</span
+            >
+          </div>
+          <div class="dash-stats">
+            <div class="dash-stat">
+              <div class="dash-stat-label">LOCATIONS</div>
+              <div class="dash-stat-value" style="color: var(--text)">
+                391,635
+              </div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-label">HEALTH</div>
+              <div class="dash-stat-value" style="color: var(--green)">87</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-label">SOURCES</div>
+              <div class="dash-stat-value" style="color: var(--text)">3</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-label">REVIEW</div>
+              <div class="dash-stat-value" style="color: var(--amber)">312</div>
+            </div>
+          </div>
+          <div class="dash-bar-section">
+            <div class="dash-stat-label" style="margin-bottom: 6px">
+              LOCATION ANCHORING
+            </div>
+            <div class="dash-bar-track">
+              <div
+                class="dash-bar-segment"
+                id="bar-parcel"
+                style="width: 0; background: var(--green)"
+              ></div>
+              <div
+                class="dash-bar-segment"
+                id="bar-geom"
+                style="width: 0; background: var(--blue)"
+              ></div>
+              <div
+                class="dash-bar-segment"
+                id="bar-addr"
+                style="width: 0; background: var(--amber)"
+              ></div>
+            </div>
+            <div class="dash-bar-legend">
+              <span
+                ><span
+                  class="legend-dot"
+                  style="background: var(--green)"
+                ></span
+                >Parcel 85.5%</span
+              >
+              <span
+                ><span class="legend-dot" style="background: var(--blue)"></span
+                >Geometry 10.8%</span
+              >
+              <span
+                ><span
+                  class="legend-dot"
+                  style="background: var(--amber)"
+                ></span
+                >Address 3.7%</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal" style="text-align: center">
+          <div
+            style="
+              font-size: 14px;
+              color: var(--text-sec);
+              line-height: 1.8;
+              max-width: 600px;
+              margin: 0 auto;
+            "
+          >
+            Upload your address points. Polis parses, deduplicates, resolves
+            identities, and publishes a versioned, content-addressed snapshot —
+            with full provenance for every record. In under three minutes for a
+            full county.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIERS -->
+    <section
+      id="tiers"
+      style="padding: 80px 32px; border-top: 1px solid var(--border)"
+    >
+      <div class="section-inner">
+        <div class="reveal" style="text-align: center; margin-bottom: 40px">
+          <div class="section-label">START WITH WHAT YOU HAVE</div>
+          <div class="section-title">
+            Useful on day one. Better with every layer.
+          </div>
+          <div
+            style="
+              font-size: 15px;
+              color: var(--text-dim);
+              line-height: 1.7;
+              max-width: 580px;
+              margin: 0 auto;
+            "
+          >
+            No need to coordinate three departments before seeing value. Upload
+            address points, get a Tier 1 registry immediately. Add parcels and
+            road centerlines when they're ready.
+          </div>
+        </div>
+
+        <div class="tiers-grid">
+          <div
+            class="tier-card reveal"
+            style="border-top: 3px solid var(--green); transition-delay: 0s"
+          >
+            <div class="tier-header">
+              <div
+                class="tier-num"
+                style="
+                  color: var(--green);
+                  background: var(--green-soft);
+                  border: 1px solid rgba(34, 197, 94, 0.2);
+                "
+              >
+                1
+              </div>
+              <span class="tier-name">IDENTITY</span>
+            </div>
+            <div class="tier-input">
+              <strong>You provide:</strong> Address points
+            </div>
+            <div class="tier-output">
+              Stable LocationIds, version history, source provenance,
+              deduplication, content-addressed snapshots with Merkle root
+              verification.
+            </div>
+          </div>
+          <div
+            class="tier-card reveal"
+            style="border-top: 3px solid var(--blue); transition-delay: 0.15s"
+          >
+            <div class="tier-header">
+              <div
+                class="tier-num"
+                style="
+                  color: var(--blue);
+                  background: var(--blue-soft);
+                  border: 1px solid rgba(59, 130, 246, 0.2);
+                "
+              >
+                2
+              </div>
+              <span class="tier-name">ANCHORED</span>
+            </div>
+            <div class="tier-input">
+              <strong>You provide:</strong> + Parcel boundaries
+            </div>
+            <div class="tier-output">
+              Locations tied to physical parcels, high-confidence spatial dedup,
+              site-to-unit hierarchy derived from parcel geometry.
+            </div>
+          </div>
+          <div
+            class="tier-card locked reveal"
+            style="border-top: 3px solid var(--border); transition-delay: 0.3s"
+          >
+            <div class="tier-header">
+              <div
+                class="tier-num"
+                style="color: var(--text-dim); border: 1px solid var(--border)"
+              >
+                3
+              </div>
+              <span class="tier-name">ROUTABLE</span>
+            </div>
+            <div class="tier-input">
+              <strong>You provide:</strong> + Road centerlines
+            </div>
+            <div class="tier-output">
+              Dispatch-quality access points computed from where each parcel
+              actually meets its fronting road. NG9-1-1 ready.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section
+      id="architecture"
+      style="
+        padding: 80px 32px;
+        background: var(--bg-alt);
+        border-top: 1px solid var(--border);
+      "
+    >
+      <div class="section-inner">
+        <div class="reveal" style="text-align: center; margin-bottom: 40px">
+          <div class="section-label">HOW IT WORKS</div>
+          <div class="section-title">Four principles, zero vendor lock-in</div>
+        </div>
+
+        <div class="principles-grid">
+          <div class="principle-card reveal" style="transition-delay: 0s">
+            <div class="principle-icon">◆</div>
+            <div class="principle-title">CONTENT-ADDRESSED</div>
+            <div class="principle-desc">
+              Every location has a BLAKE3 content hash. If anything changes, the
+              hash changes. Diff two snapshots by comparing hashes — identify
+              exactly which records changed in milliseconds, not hours.
+            </div>
+          </div>
+          <div class="principle-card reveal" style="transition-delay: 0.1s">
+            <div class="principle-icon">◇</div>
+            <div class="principle-title">INCREMENTAL SYNC</div>
+            <div class="principle-desc">
+              Downstream systems request only the delta — records whose hashes
+              changed since their last sync. 50 addresses changed? Transfer 50
+              features, not 400,000. Nightly full exports become unnecessary.
+            </div>
+          </div>
+          <div class="principle-card reveal" style="transition-delay: 0.2s">
+            <div class="principle-icon">○</div>
+            <div class="principle-title">FULL PROVENANCE</div>
+            <div class="principle-desc">
+              Every source record linked to every location with a complete
+              decision trace: matching tier, confidence score, parcel alignment,
+              geo distance. The 30-second investigation that replaces the
+              multi-day detective project.
+            </div>
+          </div>
+          <div class="principle-card reveal" style="transition-delay: 0.3s">
+            <div class="principle-icon">□</div>
+            <div class="principle-title">OPEN FORMATS</div>
+            <div class="principle-desc">
+              Parquet files + DuckDB. No enterprise geodatabase, no SQL Server
+              license, no vendor lock-in. The same files work on a laptop, a
+              server, or cloud storage. Queryable by any tool that reads
+              Parquet.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR -->
+    <section style="padding: 80px 32px; border-top: 1px solid var(--border)">
+      <div class="section-narrow">
+        <div class="reveal">
+          <div class="section-label">WHO IT'S FOR</div>
+          <div class="section-title">Built for the people who own the data</div>
+        </div>
+        <div style="margin-top: 32px">
+          <div class="audience-item reveal-left" style="transition-delay: 0s">
+            <div class="audience-role">GIS Departments</div>
+            <div class="audience-desc">
+              Stop being the bottleneck for address data quality. When someone
+              asks why an address looks different, the answer is a 30-second
+              query against the provenance chain — not a multi-day
+              investigation.
+            </div>
+          </div>
+          <div
+            class="audience-item reveal-left"
+            style="transition-delay: 0.08s"
+          >
+            <div class="audience-role">IT Leadership</div>
+            <div class="audience-desc">
+              Consolidate 6–10 copies of address data into one authoritative
+              source. Eliminate ETL pipelines, nightly batch jobs, and the
+              reconciliation work that follows when copies drift.
+            </div>
+          </div>
+          <div
+            class="audience-item reveal-left"
+            style="transition-delay: 0.16s"
+          >
+            <div class="audience-role">Public Safety & 911</div>
+            <div class="audience-desc">
+              Routable access points derived from actual parcel and road
+              geometry — where vehicles enter the property, not just the parcel
+              centroid. Recomputed automatically as data changes.
+            </div>
+          </div>
+          <div
+            class="audience-item reveal-left"
+            style="transition-delay: 0.24s"
+          >
+            <div class="audience-role">State Programs</div>
+            <div class="audience-desc">
+              Aggregate county data for statewide NG9-1-1 with Merkle root
+              verification. Know what changed in each county since your last
+              build. Merge incrementally instead of rebuilding.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section
+      id="contact"
+      style="
+        padding: 80px 32px;
+        background: var(--bg-alt);
+        border-top: 1px solid var(--border);
+        text-align: center;
+      "
+    >
+      <div style="max-width: 600px; margin: 0 auto">
+        <div class="reveal">
+          <div class="section-title">See your data in Polis</div>
+          <div
+            style="
+              font-size: 15px;
+              color: var(--text-sec);
+              line-height: 1.7;
+              margin-bottom: 32px;
+            "
+          >
+            We're working with pilot jurisdictions to validate the pipeline
+            across different schemas, data quality levels, and operational
+            requirements. If you can share an address point layer, we can run it
+            and show you the results.
+          </div>
+          <div class="cta-box">
+            <div class="section-label" style="margin-bottom: 12px">
+              WHAT A PILOT LOOKS LIKE
+            </div>
+            <div class="cta-step">
+              <span class="cta-step-num">1.</span>Share your address point layer
+              (shapefile, GeoJSON, CSV, or feature service)
+            </div>
+            <div class="cta-step">
+              <span class="cta-step-num">2.</span>We run the Polis pipeline and
+              produce a versioned, provenance-tracked registry
+            </div>
+            <div class="cta-step">
+              <span class="cta-step-num">3.</span>We walk through the results
+              together — your data, your locations, your quality metrics
+            </div>
+            <div class="cta-step">
+              <span class="cta-step-num">4.</span>You decide if the approach
+              solves your problems
+            </div>
+          </div>
+          <div style="margin-top: 28px">
+            <a
+              href="mailto:hello@polis.dev"
+              class="btn-primary"
+              style="
+                display: inline-block;
+                padding: 14px 36px;
+                font-size: 12px;
+                text-decoration: none;
+              "
+              >GET IN TOUCH</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-left">
+        <span class="footer-logo">POLIS</span>
+        <span class="footer-tagline">Location Registry Infrastructure</span>
+      </div>
+      <div class="footer-right">
+        DuckDB + Parquet + BLAKE3 · Open formats, no lock-in
+      </div>
+    </footer>
+
+    <script>
+      // Theme toggle
+      function toggleTheme() {
+        const html = document.documentElement;
+        const current = html.getAttribute("data-theme");
+        const next = current === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", next);
+        document.getElementById("themeBtn").textContent =
+          next === "dark" ? "☀" : "☾";
+      }
+
+      // Scroll reveal
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+
+      document
+        .querySelectorAll(".reveal, .reveal-left")
+        .forEach((el) => observer.observe(el));
+
+      // Dashboard bar animation
+      const dashObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              document.getElementById("bar-parcel").style.width = "85.5%";
+              document.getElementById("bar-geom").style.width = "10.8%";
+              document.getElementById("bar-addr").style.width = "3.7%";
+              dashObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 },
+      );
+
+      const dashboard = document.querySelector(".dashboard");
+      if (dashboard) dashObserver.observe(dashboard);
+
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const target = document.querySelector(a.getAttribute("href"));
+          if (target)
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    </script>
+  </body>
+</html>
